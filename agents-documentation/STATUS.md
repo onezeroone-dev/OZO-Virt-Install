@@ -2,7 +2,7 @@
 
 Last handoff: 2026-12-07
 
-Version **2.0.0** was released on 2026-12-07 ([v2.0.0](https://github.com/onezeroone-dev/ozo-virt-install/releases/tag/v2.0.0); PR #3, 20ff587). It
+Version **2.0.0** was released on 2026-12-07 ([v2.0.0](https://github.com/onezeroone-dev/OZO-Virt-Install/releases/tag/v2.0.0); PR #3, 20ff587). It
 was prepared as 1.1.0; the human renumbered it 2.0.0 on 2026-12-07 (D8).
 Existing configurations keep working.
 
@@ -35,7 +35,7 @@ None. The RPM build waits on the human (steps 1 and 2).
 
 ## Next steps
 
-0. **2.0.1 released 2026-12-07** ([v2.0.1](https://github.com/onezeroone-dev/ozo-virt-install/releases/tag/v2.0.1), PR #4). Built and published by the human on 2026-12-07; the 2.0.0 RPMs were removed from the public server as superseded. The human builds by pulling `main` and running `./ozo-rpmbuild.sh`.
+0. **2.0.1 released 2026-12-07** ([v2.0.1](https://github.com/onezeroone-dev/OZO-Virt-Install/releases/tag/v2.0.1), PR #4). Built and published by the human on 2026-12-07; the 2.0.0 RPMs were removed from the public server as superseded. The human builds by pulling `main` and running `./ozo-rpmbuild.sh`.
    **2.0.1 (2026-12-07, D10):** the published 2.0.0 RPM had 0775
    `/usr/share/doc/ozo-virt-install` and `/usr/share/licenses/ozo-virt-install`, caused by the build
    hosts' deliberate default ACL on `/srv/rpmbuild`. Fixed with

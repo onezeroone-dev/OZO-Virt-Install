@@ -86,7 +86,7 @@ numbers are in the 1.0.1 files; "new" ones in the 1.1.0 files.
     repositories.onezeroone.dev (GET, 2026-12-06), so every install from the
     example failed in the installer. **Fixed**: HTTPS, and
     `ozo-almalinux-10-guest-ks.cfg` (served, 200, byte-identical to
-    `ozo-kickstart-library`).
+    `OZO-Kickstart-Library`).
 12. **(New)** Example `KVM_NETWORK="virbr0"` is the default network's
     *bridge* name; `--network network=` wants the libvirt *network* name
     (`default`). **Inferred** to fail on a stock host (not run live with

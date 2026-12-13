@@ -2,7 +2,7 @@
 
 OZO Virt-Install (`ozo-virt-install.sh`) is a Bash wrapper around `virt-install`
 that defines and starts a KVM guest from a small configuration file, boots it
-into an unattended kickstart install (typically from `ozo-kickstart-library`),
+into an unattended kickstart install (typically from `OZO-Kickstart-Library`),
 and sets it to autostart. It ships as the `ozo-virt-install` RPM from the One
 Zero One repository.
 
@@ -31,8 +31,8 @@ Approved plans are kept in [plans/](plans/), named
 - [../ozo-virt-install-guest-example.conf](../ozo-virt-install-guest-example.conf): example guest configuration.
 - [../ozo-virt-install.spec](../ozo-virt-install.spec) and [../ozo-rpmbuild.sh](../ozo-rpmbuild.sh): RPM packaging and build.
 
-Related repos: `ozo-kickstart-library` (kickstarts the guests install from),
-`ozo-onezeroone-release` (repository users install from), `ozo-rpmbuild` (build tree).
+Related repos: `OZO-Kickstart-Library` (kickstarts the guests install from),
+`OZO-OneZeroOne-Release` (repository users install from), `OZO-RPMBuild` (build tree).
 
 ## Contributors
 

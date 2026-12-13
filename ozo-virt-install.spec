@@ -5,7 +5,7 @@ Summary:   Assists with virtual server deployment using virt-install
 BuildArch: noarch
 
 License:   GPL-2.0-only
-URL:       https://github.com/onezeroone-dev/ozo-virt-install
+URL:       https://github.com/onezeroone-dev/OZO-Virt-Install
 Source0:   %{name}-%{version}.tar.gz
 
 Requires:  bash

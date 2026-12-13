@@ -6,7 +6,7 @@ Newest first. Use 3–6 lines per session.
 
 Agents: the consultant (merge-release).
 
-- Squash-merged PR #4 into `main` (3efe33c) and released [v2.0.1](https://github.com/onezeroone-dev/ozo-virt-install/releases/tag/v2.0.1), approved by the human. `development` rebuilt from the new `main`.
+- Squash-merged PR #4 into `main` (3efe33c) and released [v2.0.1](https://github.com/onezeroone-dev/OZO-Virt-Install/releases/tag/v2.0.1), approved by the human. `development` rebuilt from the new `main`.
 - Next: the human builds and publishes the RPMs (STATUS step 0).
 
 ## 2026-12-07 (2.0.1: doc-directory modes)
@@ -20,7 +20,7 @@ Agents: the consultant (coordination, handoff), Linny (fix, built-RPM lint, regr
 
 Agents: the consultant (merge-release).
 
-- Squash-merged PR #3 into `main` (20ff587) and released [v2.0.0](https://github.com/onezeroone-dev/ozo-virt-install/releases/tag/v2.0.0), approved by the human. `development` rebuilt from the new `main`.
+- Squash-merged PR #3 into `main` (20ff587) and released [v2.0.0](https://github.com/onezeroone-dev/OZO-Virt-Install/releases/tag/v2.0.0), approved by the human. `development` rebuilt from the new `main`.
 - Next: build the RPMs on both RPMBuild hosts (STATUS).
 
 ## 2026-12-07, later (the human's answers to the open questions; consultant's handoff)
