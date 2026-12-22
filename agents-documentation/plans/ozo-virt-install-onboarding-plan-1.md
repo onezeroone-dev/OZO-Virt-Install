@@ -1,15 +1,17 @@
 # ozo-virt-install: onboarding plan (variant 1)
 
-Author: Linny (Senior Server Engineer), 2026-12-04. Status: selected.
+Status: **Done** 2026-12-06. M1 to M4 finished; later work is in STATUS.md.
+
+Author: Linny (Senior Server Engineer), 2026-12-04.
 
 ## Context
 
 `ozo-virt-install.sh` is the One Zero One tool for standing up KVM guests: it
 wraps `virt-install`, points the guest's installer at a kickstart (normally
-one from `ozo-kickstart-library`, served under
+one from `OZO-Kickstart-Library`, served under
 `https://repositories.onezeroone.dev/ks/`), and sets autostart. It is packaged
 as an RPM by this repo's spec and `ozo-rpmbuild.sh`, built and signed in
-`ozo-rpmbuild`, and installed through `onezeroone-release`.
+`OZO-RPMBuild`, and installed through `onezeroone-release`.
 
 ## (a) Read and understand
 

@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Install debian/changelog as the package's changelog. Without -X,
+# dh_installchangelogs takes CHANGELOG.md as the changelog of this native
+# package and leaves debian/changelog out; CHANGELOG.md is installed by
+# ozo-virt-install.docs instead.
+override_dh_installchangelogs:
+	dh_installchangelogs -XCHANGELOG.md
+
+# Restrict the script and the guest configuration directory to root, as the
+# RPM does: the script runs only as root and installs guests onto host
+# disks, and it runs the configuration files it sources as root.
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0700 debian/ozo-virt-install/usr/sbin/ozo-virt-install.sh
+	chmod 0750 debian/ozo-virt-install/etc/ozo-virt-install.conf.d

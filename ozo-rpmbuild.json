@@ -1,0 +1,4 @@
+{
+  "files": ["ozo-virt-install.sh", "ozo-virt-install-guest-example.conf", "LICENSE", "README.md", "CHANGELOG.md"],
+  "rpmlintrc": "ozo-virt-install.rpmlintrc"
+}

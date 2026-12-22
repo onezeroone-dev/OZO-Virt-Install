@@ -1,0 +1,17 @@
+# The script is restricted to root on purpose (mode 0700, as in the RPM): it
+# runs only as root and installs guests onto host disks.
+executable-is-not-world-readable 0700 [usr/sbin/ozo-virt-install.sh]
+non-standard-executable-perm 0700 != 0755 [usr/sbin/ozo-virt-install.sh]
+
+# The guest configuration directory is restricted to root on purpose (0750,
+# as in the RPM): the script runs the files it sources as root.
+non-standard-dir-perm 0750 != 0755 [etc/ozo-virt-install.conf.d/]
+
+# The .sh name is the published one (RPM 1.x and the README); the package
+# also installs /usr/sbin/ozo-virt-install, a link to it, as in the RPM.
+script-with-language-extension [usr/sbin/ozo-virt-install.sh]
+
+# There is no manual page yet; the README, installed in
+# /usr/share/doc/ozo-virt-install, is the documentation, as in the RPM.
+no-manual-page [usr/sbin/ozo-virt-install.sh]
+no-manual-page [usr/sbin/ozo-virt-install]

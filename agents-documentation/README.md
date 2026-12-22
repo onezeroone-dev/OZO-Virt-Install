@@ -2,7 +2,7 @@
 
 OZO Virt-Install (`ozo-virt-install.sh`) is a Bash wrapper around `virt-install`
 that defines and starts a KVM guest from a small configuration file, boots it
-into an unattended kickstart install (typically from `ozo-kickstart-library`),
+into an unattended kickstart install (typically from `OZO-Kickstart-Library`),
 and sets it to autostart. It ships as the `ozo-virt-install` RPM from the One
 Zero One repository.
 
@@ -29,10 +29,10 @@ Approved plans are kept in [plans/](plans/), named
 - [../CHANGELOG.md](../CHANGELOG.md): version history (1.0.0, 1.0.1).
 - [../ozo-virt-install.sh](../ozo-virt-install.sh): the script.
 - [../ozo-virt-install-guest-example.conf](../ozo-virt-install-guest-example.conf): example guest configuration.
-- [../ozo-virt-install.spec](../ozo-virt-install.spec) and [../ozo-rpmbuild.sh](../ozo-rpmbuild.sh): RPM packaging and build.
+- [../ozo-virt-install.spec](../ozo-virt-install.spec) and [../ozo-rpmbuild.json](../ozo-rpmbuild.json): RPM packaging, and the tarball files and rpmlint filters for the central `ozo-rpmbuild.py` in OZO-RPMBuild, which builds and signs (since 2026-12-21; this repo's `ozo-rpmbuild.sh` is gone).
 
-Related repos: `ozo-kickstart-library` (kickstarts the guests install from),
-`ozo-onezeroone-release` (repository users install from), `ozo-rpmbuild` (build tree).
+Related repos: `OZO-Kickstart-Library` (kickstarts the guests install from),
+`OZO-OneZeroOne-Release` (repository users install from), `OZO-RPMBuild` (build tree).
 
 ## Contributors
 
@@ -41,7 +41,7 @@ anyone new. Commela builds the credits in the repo's root README from this
 list, so keep it accurate and don't remove past contributors.
 
 - Claude (consultant): onboarding setup and coordination
-- Linny: Senior Server Engineer; onboarding plan, code review, test suites and the 2.0.0 fixes; 2.0.1 packaging fix
+- Linny: Senior Server Engineer; onboarding plan, code review, test suites and the 2.0.0 fixes; 2.0.1 packaging fix; Debian 13 packaging and its tests (2026-12-21, 2026-12-22)
 - PaulBlart: security review (2026-12-06)
 - Lawra: licensing review (2026-12-06)
 - Commela: comments, README, SECURITY.md and credits (2026-12-06); documentation pass (2026-12-07)

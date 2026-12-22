@@ -2,10 +2,12 @@
 ## Overview
 OZO Virt-Install creates a virtual machine (a libvirt _guest_, or _domain_) on a Linux KVM host from a configuration file. It checks the configuration, then runs `virt-install` to define and start the guest, installs the operating system from a network location with a kickstart file (an answer file for the installer), and sets the guest to start with the host.
 
-It's written for system administrators who build Enterprise Linux guests on an Enterprise Linux KVM host.
+It's written for system administrators who build Enterprise Linux guests on an Enterprise Linux or Debian 13 KVM host.
 
 ## Prerequisites
-A KVM host running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, with QEMU, libvirt and `virt-install`:
+A KVM host running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 from version 2.1.0 (see [Installation](#installation)), with QEMU, libvirt and `virt-install`.
+
+On AlmaLinux, Red Hat Enterprise Linux and Rocky Linux:
 
 ```bash
 dnf -y install qemu-kvm libvirt libvirt-client virt-install
@@ -19,6 +21,16 @@ These systems use libvirt's modular daemons (such as `virtqemud` for QEMU guests
 
 If `virsh version` fails when the script starts, the script tries to start `virtqemud.socket` itself, and also `virtnetworkd.socket` and `virtstoraged.socket` when they're installed; it doesn't start the other sockets. Don't start `libvirtd` on these hosts: it conflicts with `virtqemud` and stops it.
 
+On Debian 13:
+
+```bash
+apt-get update
+apt-get install qemu-system-x86 libvirt-daemon-system libvirt-clients virt-install
+virsh version
+```
+
+Debian 13 uses libvirt's single `libvirtd` daemon, which the packages enable and start when they're installed, so `virsh version` works straight away. If libvirt doesn't answer when the script starts, the script starts `libvirtd` itself.
+
 Each guest also needs:
 
 * a disk that nothing else is using: a block device such as an LVM logical volume, or a qcow2 file in `/var/lib/libvirt/images` (the script can create the file);
@@ -28,24 +40,72 @@ Each guest also needs:
 ## Installation
 To install this script on your KVM host, first register the One Zero One repository.
 
-### AlmaLinux 10, Red Hat Enterprise Linux 10, Rocky Linux 10 (RPM)
+### AlmaLinux, Red Hat Enterprise Linux and Rocky Linux 9 or 10 (RPM)
+These steps are also published, with the key's fingerprint, on [the One Zero One repository key page](https://onezeroone.dev/verify-and-install-the-one-zero-one-package-repositories/). Run them as `root`. The same commands work on EL9 and EL10: `$(rpm -E %rhel)` gives the host's EL release (`9` or `10`).
+
+#### Verified installation
+First install `gpg`, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/10/noarch/onezeroone-release-latest.el10.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
+dnf install gnupg2
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/el/RPM-GPG-KEY-ONEZEROONE
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; `rpm --import` imports every key in the file. Compare it with the fingerprint on the key page, too. If it shows anything else, stop and delete the file. If it matches, import the key, install the release package with signature checking turned on, then install the script:
+
+```bash
+rpm --import "$KEY"
+dnf --setopt=localpkg_gpgcheck=1 install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
+rm -f "$KEY"
 dnf repolist
 dnf -y install ozo-virt-install
 ```
 
-### AlmaLinux 9, Red Hat Enterprise Linux 9, Rocky Linux 9 (RPM)
+EL9 and EL10 don't check the signature of a package installed from a URL by default; `--setopt=localpkg_gpgcheck=1` makes `dnf` check the release package against the key you just imported before it runs anything as `root`.
+
+#### Quick installation (trusts HTTPS only)
+If you're willing to trust the HTTPS connection to the repository server alone, install the release package and the script directly:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/9/noarch/onezeroone-release-latest.el9.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
-dnf repolist
+dnf install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
 dnf -y install ozo-virt-install
 ```
 
-### Debian
-There's no Debian package yet.
+Nothing checks the release package before it runs as `root`, so checking the key's fingerprint afterwards can't undo a tampered package. Use the verified installation on any host you care about.
+
+### Debian 13 "trixie" (DEB)
+> **Debian packages start with version 2.1.0.** If `curl` or `apt-get` below reports that the key, the repository or `ozo-virt-install` can't be found, the Debian package hasn't been uploaded yet; the RPM above is available now.
+
+Run these steps as `root`. First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
+```bash
+apt-get update
+apt-get install curl gpg
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/deb/onezeroone-archive-keyring.gpg
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; APT would trust every key in the file. If it shows anything else, stop and delete the file. If it matches, install the key and add the repository. `Signed-By` makes APT trust this key for this repository only:
+
+```bash
+install -d -m 0755 /etc/apt/keyrings
+install -m 0644 "$KEY" /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+rm -f "$KEY"
+cat > /etc/apt/sources.list.d/onezeroone.sources <<'END'
+Types: deb
+URIs: https://repositories.onezeroone.dev/deb
+Suites: trixie
+Components: main contrib
+Signed-By: /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+END
+apt-get update
+apt-get install ozo-virt-install
+```
+
+The package installs `virt-install`, `libvirt-clients` and `qemu-utils`, and recommends `libvirt-daemon-system`. It installs and removes cleanly on Debian 13, but building guests with it on a Debian KVM host hasn't been tested yet.
 
 ### Upgrading to 2.0.0
 Version 2.0.0 marks a large reworking rather than a break: existing configuration files keep working. Before you upgrade, read the [change log](CHANGELOG.md), which lists what may need attention: configuration files must be owned by `root` and not writable by group or others, plain-HTTP sources should change to `https://`, and monitoring that searches for the old system log tag needs updating.
@@ -135,7 +195,7 @@ Version 1.0.x used the tag `OZO Virt-Install`, which `journalctl -t` can't find 
 The exit status is 0 on success and 1 on any failure.
 
 ## Testing
-The unit tests use stub versions of `virt-install`, `virsh` and the other system commands (stand-in scripts that record how they were called), and a stand-in for the script's block-device check, so they need no KVM host, no block device and no `root`, and run in a plain container. They need [Bats](https://github.com/bats-core/bats-core) with the `bats-support` and `bats-assert` libraries, and ShellCheck:
+The unit tests use stub versions of `virt-install`, `virsh` and the other system commands (stand-in scripts that record how they were called), and a stand-in for the script's block-device check, so they need no KVM host, no block device and no `root`, and run in a plain container. They need [Bats](https://github.com/bats-core/bats-core) with the `bats-support` and `bats-assert` libraries, ShellCheck and Python 3:
 
 ```bash
 bats tests/unit/
@@ -147,11 +207,11 @@ To run the unit tests against another copy of the script, for example an earlier
 OZO_VI_UNDER_TEST=/path/to/old/ozo-virt-install.sh OZO_VI_TEST_BLOCKDEV=/dev/sda bats tests/unit/
 ```
 
-The integration tests run only when asked (set `OZO_VI_INTEGRATION=1`; once it's set, a missing prerequisite such as not being `root` is a failure, not a skip). As `root` on a disposable KVM host with internet access, `tests/integration/live-kvm.bats` creates a real guest (named `ozotest-vi-*`, on a loop device it creates) and removes it afterwards; `tests/integration/package-test.sh` builds, installs, upgrades and removes the RPM in AlmaLinux 9 and 10 containers with podman. It builds the RPM in a tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755; it installs `setfacl` (the `acl` package) in the containers itself:
+The integration tests run only when asked (set `OZO_VI_INTEGRATION=1`; once it's set, a missing prerequisite such as not being `root` is a failure, not a skip). As `root` on a disposable KVM host with internet access, `tests/integration/live-kvm.bats` creates a real guest (named `ozotest-vi-*`, on a loop device it creates) and removes it afterwards; `tests/integration/package-test.sh` builds, installs, upgrades and removes the RPM in AlmaLinux 9 and 10 containers with podman. It builds the RPM with `ozo-rpmbuild.py`, the One Zero One build script, which lives in the maintainer's private OZO-RPMBuild repository; set `OZO_RPMBUILD_PY` to its path, or the test fails. It builds the RPM in a tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755; it installs `setfacl` (the `acl` package) in the containers itself:
 
 ```bash
 OZO_VI_INTEGRATION=1 bats tests/integration/live-kvm.bats
-OZO_VI_INTEGRATION=1 bash tests/integration/package-test.sh [/path/to/previous-release]
+OZO_VI_INTEGRATION=1 OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py bash tests/integration/package-test.sh [/path/to/previous-release]
 ```
 
 The live test takes optional settings, described at the top of `tests/integration/live-kvm.bats`: `OZO_VI_BOOT=uefi` for a UEFI guest, `OZO_VI_DISK=qcow2` for a qcow2 disk file instead of a loop device, `OZO_VI_KICKSTART` for another kickstart URL, and `OZO_VI_FULL_INSTALL=1` to wait for the whole installation and then boot the installed guest. For example, a full UEFI install on a qcow2 file:
@@ -160,10 +220,22 @@ The live test takes optional settings, described at the top of `tests/integratio
 OZO_VI_INTEGRATION=1 OZO_VI_FULL_INSTALL=1 OZO_VI_BOOT=uefi OZO_VI_DISK=qcow2 bats tests/integration/live-kvm.bats
 ```
 
-To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching `/srv/rpmbuild` or needing the signing key, set two variables that the build hosts leave unset:
+The RPMs are built by `ozo-rpmbuild.py`, which reads this repository's `ozo-rpmbuild.json` (the files that go into the source tarball, and the rpmlint filters). To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching the build tree or needing the signing key:
 
 ```bash
-OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh
+python3 /path/to/OZO-RPMBuild/ozo-rpmbuild.py --clone-dir . --topdir /var/tmp/rpmbuild-test --no-sign
+```
+
+The Debian package test builds this tree's `.deb` in a throwaway Debian 13 container with `podman`, as an unprivileged user, and fails if `lintian` reports any error or warning. It then installs the package with its dependencies, checks file modes, owners and configuration files (conffiles), and removes, reinstalls and purges it, checking that an operator's changes are kept until the purge. Nothing is installed on the machine that runs `podman`, such as the OZO Linux Lab AlmaLinux VM. If `OZO_DEBBUILD_PY` names `ozo-debbuild.py`, the One Zero One Debian build script in the maintainer's private OZO-DEBBuild repository, the test builds with it (unsigned); otherwise it copies the files listed in `ozo-debbuild.json` and `debian/` and runs `dpkg-buildpackage` itself, and says so:
+
+```bash
+OZO_VI_INTEGRATION=1 OZO_DEBBUILD_PY=/path/to/OZO-DEBBuild/ozo-debbuild.py bash tests/integration/deb-package-test.sh
+```
+
+The Debian package is built from `debian/` and the files listed in `ozo-debbuild.json`; the unit test `tests/unit/ozo-debbuild-json.bats` checks that list, and that `debian/changelog` names the spec's version and the distribution `trixie`. To build an unsigned test package in a scratch tree on a Debian 13 machine, as a user other than `root`:
+
+```bash
+python3 /path/to/OZO-DEBBuild/ozo-debbuild.py --clone-dir . --topdir /var/tmp/debbuild-test --no-sign
 ```
 
 ## Notes
@@ -174,10 +246,10 @@ OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbui
 ## License
 Copyright (C) 2023-2026 Andy Lievertz.
 
-This script is free software, released under the [GNU General Public License, version 2](LICENSE) only (SPDX: `GPL-2.0-only`). It comes with no warranty, to the extent permitted by law; see sections 11 and 12 of the licence.
+This script is free software, released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 15 and 16 of the licence.
 
 ## Trademarks
-Red Hat and Red Hat Enterprise Linux are trademarks or registered trademarks of Red Hat, Inc. or its subsidiaries in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. Hyper-V is a trademark of the Microsoft group of companies. Claude and Claude Code are trademarks of Anthropic. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.
+Red Hat and Red Hat Enterprise Linux are trademarks of Red Hat, LLC, registered in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of The Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Hyper-V is a trademark of the Microsoft group of companies. Anthropic, Claude and Claude Code are trademarks of Anthropic PBC. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.
 
 ## Acknowledgements
-This project was developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Linny (Linux and KVM code review, fixes and tests), PaulBlart (security review), Lawra (licensing review), Commela (comments and documentation) and Contesta (test audit). The consultant and the agents are all Claude, run with different instructions. The maintainer, Andy Lievertz, directed and reviewed all of this work and remains responsible for it.
+The maintainer wrote versions 1.0.0 to 1.0.1 of this project. Version 2.0.0 and later were developed with Claude (Anthropic) through Claude Code. The maintainer directed and reviewed that work and remains responsible for the whole project.

@@ -1,0 +1,2 @@
+ozo-virt-install-guest-example.conf etc/ozo-virt-install.conf.d
+ozo-virt-install.sh usr/sbin

@@ -1,11 +1,11 @@
 Name:      ozo-virt-install
-Version:   2.0.1
+Version:   2.1.0
 Release:   1%{?dist}
 Summary:   Assists with virtual server deployment using virt-install
 BuildArch: noarch
 
-License:   GPL-2.0-only
-URL:       https://github.com/onezeroone-dev/ozo-virt-install
+License:   GPL-3.0-only
+URL:       https://github.com/onezeroone-dev/OZO-Virt-Install
 Source0:   %{name}-%{version}.tar.gz
 
 Requires:  bash
@@ -46,6 +46,11 @@ ln -s ozo-virt-install.sh %{buildroot}%{_sbindir}/ozo-virt-install
 %{_sbindir}/ozo-virt-install
 
 %changelog
+* Tue Dec 22 2026 One Zero One RPM Manager <repositories@onezeroone.dev> - 2.1.0-1
+- License: GPL-3.0-only from this release; earlier releases keep GPL-2.0-only.
+- A Debian 13 package is now built from the same sources.
+- URL points to the renamed repository (OZO-Virt-Install).
+- The script's behaviour and its configuration are unchanged.
 * Mon Dec 07 2026 One Zero One RPM Manager <repositories@onezeroone.dev> - 2.0.1-1
 - Package: set the documentation and licence directories to mode 0755, even
   when the build tree has a default ACL (rpmlint non-standard-dir-perm).

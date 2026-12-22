@@ -1,0 +1,27 @@
+ozo-virt-install (2.1.0) trixie; urgency=medium
+
+  * First Debian package to be published.
+  * Licence changed to the GNU General Public License, version 3 only
+    (GPL-3.0-only); earlier releases keep GPL-2.0-only.
+  * The script's behaviour and its configuration are unchanged.
+
+ -- One Zero One Repository Manager <repositories@onezeroone.dev>  Tue, 22 Dec 2026 12:00:00 +0000
+
+ozo-virt-install (2.0.1) trixie; urgency=medium
+
+  * Debian packaging added (built for testing, never published),
+    installing the same files, modes and configuration files as the 2.0.1
+    RPM.
+  * 2.0.1 changed only the RPM packaging (documentation directory modes).
+  * 2.0.0: refuse a guest name that already exists and clean up only a
+    guest this run created; the example installs over HTTPS; refuse a VM
+    disk that is mounted, swap, held by LVM or RAID, or used by another
+    guest; validate configuration values; refuse configuration files not
+    owned by root or writable by others; log virt-install errors; start the
+    modular libvirt daemons' sockets where libvirtd isn't used; new
+    settings VM_CPU, VM_OSINFO, VM_BOOT="uefi" and VM_DISK_SIZE (qcow2
+    files under /var/lib/libvirt/images); new command name
+    /usr/sbin/ozo-virt-install beside ozo-virt-install.sh; system log tag
+    ozo-virt-install.
+
+ -- One Zero One Repository Manager <repositories@onezeroone.dev>  Mon, 21 Dec 2026 12:00:00 +0000
