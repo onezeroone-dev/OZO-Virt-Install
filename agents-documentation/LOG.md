@@ -2,6 +2,13 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-22 (2.1.0 prepared: GPL-3.0-only, version bump)
+
+Agents: Linny.
+- Licence switch to GPL-3.0-only (LICENSE, script header and SPDX, spec, debian/copyright `GPL-3`, README); version 2.1.0 in spec, script, debian/changelog and CHANGELOG.md.
+- README Prerequisites: Debian 13 `apt install` line and a note on Debian's monolithic `libvirtd` (from the libvirt-daemon postinst).
+- ozo-lab-alma10: unit 90/90; RPM package test exit 0 (70 checks, EL9 and EL10); Debian package test 47/47 with and without `OZO_DEBBUILD_PY`. EL9 rpmlint warns `invalid-license GPL-3.0-only`, no filter. Not committed.
+
 ## 2026-12-22 (Debian 13 package: tests and documentation)
 
 Agents: Linny.

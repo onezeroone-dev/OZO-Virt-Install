@@ -2,10 +2,12 @@
 ## Overview
 OZO Virt-Install creates a virtual machine (a libvirt _guest_, or _domain_) on a Linux KVM host from a configuration file. It checks the configuration, then runs `virt-install` to define and start the guest, installs the operating system from a network location with a kickstart file (an answer file for the installer), and sets the guest to start with the host.
 
-It's written for system administrators who build Enterprise Linux guests on an Enterprise Linux KVM host.
+It's written for system administrators who build Enterprise Linux guests on an Enterprise Linux or Debian 13 KVM host.
 
 ## Prerequisites
-A KVM host running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, with QEMU, libvirt and `virt-install`:
+A KVM host running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 from version 2.1.0 (see [Installation](#installation)), with QEMU, libvirt and `virt-install`.
+
+On AlmaLinux, Red Hat Enterprise Linux and Rocky Linux:
 
 ```bash
 dnf -y install qemu-kvm libvirt libvirt-client virt-install
@@ -18,6 +20,16 @@ The `libvirt` package doesn't install QEMU itself, so install `qemu-kvm` too, or
 These systems use libvirt's modular daemons (such as `virtqemud` for QEMU guests and `virtnetworkd` for networks), each started by its socket when it's first needed. Installing the packages enables these sockets for the next boot but doesn't start them. Until you start them (as above) or restart the host, `virsh version` fails with "failed to connect to the hypervisor".
 
 If `virsh version` fails when the script starts, the script tries to start `virtqemud.socket` itself, and also `virtnetworkd.socket` and `virtstoraged.socket` when they're installed; it doesn't start the other sockets. Don't start `libvirtd` on these hosts: it conflicts with `virtqemud` and stops it.
+
+On Debian 13:
+
+```bash
+apt-get update
+apt-get install qemu-system-x86 libvirt-daemon-system libvirt-clients virt-install
+virsh version
+```
+
+Debian 13 uses libvirt's single `libvirtd` daemon, which the packages enable and start when they're installed, so `virsh version` works straight away. If libvirt doesn't answer when the script starts, the script starts `libvirtd` itself.
 
 Each guest also needs:
 
@@ -64,7 +76,7 @@ dnf -y install ozo-virt-install
 Nothing checks the release package before it runs as `root`, so checking the key's fingerprint afterwards can't undo a tampered package. Use the verified installation on any host you care about.
 
 ### Debian 13 "trixie" (DEB)
-> **Coming soon.** The One Zero One Debian repository isn't published yet, so these steps don't work today. They show how installing will work once it is.
+> **Debian packages start with version 2.1.0.** If `curl` or `apt-get` below reports that the key, the repository or `ozo-virt-install` can't be found, the Debian package hasn't been uploaded yet; the RPM above is available now.
 
 Run these steps as `root`. First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
 
@@ -234,7 +246,7 @@ python3 /path/to/OZO-DEBBuild/ozo-debbuild.py --clone-dir . --topdir /var/tmp/de
 ## License
 Copyright (C) 2023-2026 Andy Lievertz.
 
-This script is free software, released under the [GNU General Public License, version 2 only (GPL-2.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 11 and 12 of the licence.
+This script is free software, released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 15 and 16 of the licence.
 
 ## Trademarks
 Red Hat and Red Hat Enterprise Linux are trademarks of Red Hat, LLC, registered in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of The Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Hyper-V is a trademark of the Microsoft group of companies. Anthropic, Claude and Claude Code are trademarks of Anthropic PBC. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.
