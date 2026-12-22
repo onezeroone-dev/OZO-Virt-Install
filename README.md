@@ -135,7 +135,7 @@ Version 1.0.x used the tag `OZO Virt-Install`, which `journalctl -t` can't find 
 The exit status is 0 on success and 1 on any failure.
 
 ## Testing
-The unit tests use stub versions of `virt-install`, `virsh` and the other system commands (stand-in scripts that record how they were called), and a stand-in for the script's block-device check, so they need no KVM host, no block device and no `root`, and run in a plain container. They need [Bats](https://github.com/bats-core/bats-core) with the `bats-support` and `bats-assert` libraries, and ShellCheck:
+The unit tests use stub versions of `virt-install`, `virsh` and the other system commands (stand-in scripts that record how they were called), and a stand-in for the script's block-device check, so they need no KVM host, no block device and no `root`, and run in a plain container. They need [Bats](https://github.com/bats-core/bats-core) with the `bats-support` and `bats-assert` libraries, ShellCheck and Python 3:
 
 ```bash
 bats tests/unit/
@@ -147,11 +147,11 @@ To run the unit tests against another copy of the script, for example an earlier
 OZO_VI_UNDER_TEST=/path/to/old/ozo-virt-install.sh OZO_VI_TEST_BLOCKDEV=/dev/sda bats tests/unit/
 ```
 
-The integration tests run only when asked (set `OZO_VI_INTEGRATION=1`; once it's set, a missing prerequisite such as not being `root` is a failure, not a skip). As `root` on a disposable KVM host with internet access, `tests/integration/live-kvm.bats` creates a real guest (named `ozotest-vi-*`, on a loop device it creates) and removes it afterwards; `tests/integration/package-test.sh` builds, installs, upgrades and removes the RPM in AlmaLinux 9 and 10 containers with podman. It builds the RPM in a tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755; it installs `setfacl` (the `acl` package) in the containers itself:
+The integration tests run only when asked (set `OZO_VI_INTEGRATION=1`; once it's set, a missing prerequisite such as not being `root` is a failure, not a skip). As `root` on a disposable KVM host with internet access, `tests/integration/live-kvm.bats` creates a real guest (named `ozotest-vi-*`, on a loop device it creates) and removes it afterwards; `tests/integration/package-test.sh` builds, installs, upgrades and removes the RPM in AlmaLinux 9 and 10 containers with podman. It builds the RPM with `ozo-rpmbuild.py`, the One Zero One build script, which lives in the maintainer's private OZO-RPMBuild repository; set `OZO_RPMBUILD_PY` to its path, or the test fails. It builds the RPM in a tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755; it installs `setfacl` (the `acl` package) in the containers itself:
 
 ```bash
 OZO_VI_INTEGRATION=1 bats tests/integration/live-kvm.bats
-OZO_VI_INTEGRATION=1 bash tests/integration/package-test.sh [/path/to/previous-release]
+OZO_VI_INTEGRATION=1 OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py bash tests/integration/package-test.sh [/path/to/previous-release]
 ```
 
 The live test takes optional settings, described at the top of `tests/integration/live-kvm.bats`: `OZO_VI_BOOT=uefi` for a UEFI guest, `OZO_VI_DISK=qcow2` for a qcow2 disk file instead of a loop device, `OZO_VI_KICKSTART` for another kickstart URL, and `OZO_VI_FULL_INSTALL=1` to wait for the whole installation and then boot the installed guest. For example, a full UEFI install on a qcow2 file:
@@ -160,10 +160,10 @@ The live test takes optional settings, described at the top of `tests/integratio
 OZO_VI_INTEGRATION=1 OZO_VI_FULL_INSTALL=1 OZO_VI_BOOT=uefi OZO_VI_DISK=qcow2 bats tests/integration/live-kvm.bats
 ```
 
-To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching `/srv/rpmbuild` or needing the signing key, set two variables that the build hosts leave unset:
+The RPMs are built by `ozo-rpmbuild.py`, which reads this repository's `ozo-rpmbuild.json` (the files that go into the source tarball, and the rpmlint filters). To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching the build tree or needing the signing key:
 
 ```bash
-OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh
+python3 /path/to/OZO-RPMBuild/ozo-rpmbuild.py --clone-dir . --topdir /var/tmp/rpmbuild-test --no-sign
 ```
 
 ## Notes

@@ -1,10 +1,24 @@
 # Status: resume here
 
-Last handoff: 2026-12-12
+Last handoff: 2026-12-21
 
 Version **2.0.0** was released on 2026-12-07 ([v2.0.0](https://github.com/onezeroone-dev/OZO-Virt-Install/releases/tag/v2.0.0); PR #3, 20ff587). It
 was prepared as 1.1.0; the human renumbered it 2.0.0 on 2026-12-07 (D8).
 Existing configurations keep working.
+
+## 2026-12-21: RPM builds moved to the central ozo-rpmbuild.py
+
+The human decided (OZO-RPMBuild DECISIONS.md D3) that one script,
+`ozo-rpmbuild.py` in the private OZO-RPMBuild repository, builds every OZO
+package. This repo's `ozo-rpmbuild.sh` and its build-script bats tests are
+gone; `ozo-rpmbuild.json` (tarball files and rpmlintrc) is all that is left
+here, checked by `tests/unit/ozo-rpmbuild-json.bats` (needs python3). The
+package test now needs `OZO_RPMBUILD_PY` set to the path of
+`ozo-rpmbuild.py`, and fails without it. Build on a host:
+`./ozo-rpmbuild.py --clone-dir ~/Git/OZO-Virt-Install` from the OZO-RPMBuild clone,
+on a clean `main` level with `origin/main`. **Merge order:** `main` must
+carry `ozo-rpmbuild.json` before the central script can build it; no
+release is needed for that, so it can ride along with the next one.
 
 - **2026-12-06 cycle (D2):** review, first test suite, every confirmed bug
   fixed; the serious one: a name clash no longer destroys and undefines the
@@ -70,7 +84,7 @@ None. The RPM build waits on the human (steps 1 and 2).
   ShellCheck pass (only the existing SC1091 note), spec URL reads back. The
   bats unit suite was not run (the lab VM was being reinstalled): run it on
   `ozo-lab-alma10` before the next release.
-- `ozo-rpmbuild.sh` with signing on the real build hosts.
+- The central `ozo-rpmbuild.py` with signing on the real build hosts (tested with a throwaway key only).
 - A full install on a physical KVM host (nested only), and BIOS with a block
   device (each half covered separately).
 - Which edk2 variant `--boot uefi` picks: Contesta saw the OVMF secboot

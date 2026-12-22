@@ -3,7 +3,7 @@
 | Source | Accessed | What it established | Status |
 |---|---|---|---|
 | `README.md`, `CHANGELOG.md`, `ozo-virt-install.sh`, `ozo-virt-install-guest-example.conf`, `ozo-virt-install.spec`, `ozo-rpmbuild.sh`, `LICENSE` | 2026-12-04 | Behaviour, configuration, packaging, licence (GPL-2.0) | Current |
-| `OZO-RPMBuild/SPECS/ozo-virt-install.spec`, `OZO-RPMBuild/SRPMS/` | 2026-12-04 | Spec drift; only el10 SRPMs exist | Current |
+| `OZO-RPMBuild/SPECS/ozo-virt-install.spec`, `OZO-RPMBuild/SRPMS/` | 2026-12-04 | Spec drift; only el10 SRPMs exist. Removed from OZO-RPMBuild 2026-12-12; this repo's spec is the source of truth. | Superseded |
 | `OZO-Kickstart-Library/` file list | 2026-12-04 | The example config's kickstart name isn't in the library | Current |
 | [virt-install(1)](https://github.com/virt-manager/virt-manager/blob/main/man/virt-install.rst) | 2026-12-04 (reference for M2) | `--location`, `--extra-args`, `--disk`, name-clash behaviour | Current |
 | `curl` GET of `https://repositories.onezeroone.dev/ks/almalinux-10.0-minimal.cfg` (404) and `.../ozo-almalinux-10-guest-ks.cfg` (200, identical to the library) | 2026-12-06 | Example kickstart URL was dead; the replacement is served | Current |

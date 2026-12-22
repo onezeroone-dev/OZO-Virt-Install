@@ -3,7 +3,10 @@
 # RPM in throwaway AlmaLinux 9 and 10 containers (podman).
 #
 # Usage (on a host with podman, for example the OZO Linux Lab AlmaLinux VM):
-#   OZO_VI_INTEGRATION=1 bash tests/integration/package-test.sh [OLD_TREE]
+#   OZO_VI_INTEGRATION=1 OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py \
+#       bash tests/integration/package-test.sh [OLD_TREE]
+# OZO_RPMBUILD_PY (required) is the path of the central build script,
+# ozo-rpmbuild.py, in a clone of OZO-RPMBuild; it builds the new RPM.
 # OLD_TREE is an extracted earlier release (for example 1.0.1) to upgrade
 # from; without it the upgrade step is skipped. Set OZO_VI_IMAGES to choose
 # the images (default "almalinux:9 almalinux:10"). Exit 0 if every check
@@ -39,22 +42,23 @@ in_container() {
     local dist rhel
     # rpmlint is in EPEL on EL10
     dnf -y -q install epel-release > /dev/null
-    dnf -y -q install rpm-build rpmlint tar gzip acl > /dev/null
+    dnf -y -q install rpm-build rpmlint tar gzip acl git python3 > /dev/null
     rhel="$(rpm -E '%{rhel}')"
     dist="$(rpm -E '%{?dist}')"
     echo "== EL${rhel} (${dist})"
 
-    # Build the new package with the real build script (unsigned), in a tree
-    # with a group-writable default ACL like the build hosts' /srv/rpmbuild
+    # Build the new package with the real build script (the central
+    # ozo-rpmbuild.py, unsigned), in a tree with a group-writable default ACL
+    # like the build hosts' /srv/rpmbuild
     cp -a "${new}" /root/new
     mkdir -p "${top}"
     setfacl -d -m u::rwx,g::rwx,o::rx "${top}"
-    if ! OZO_RPMBUILD_TOPDIR="${top}" OZO_RPMBUILD_NOSIGN=1 bash /root/new/ozo-rpmbuild.sh > /root/build.log 2>&1
+    if ! python3 /src/ozo-rpmbuild.py --clone-dir /root/new --topdir "${top}" --no-sign > /root/build.log 2>&1
     then
         cat /root/build.log
-        fail "ozo-rpmbuild.sh builds on EL${rhel}"
+        fail "ozo-rpmbuild.py builds on EL${rhel}"
     fi
-    echo "ok: ozo-rpmbuild.sh builds on EL${rhel}"
+    echo "ok: ozo-rpmbuild.py builds on EL${rhel}"
     grep -E '^(W|E): |rpmlint|errors' /root/build.log || true
     newrpm="$(find "${top}/RPMS/noarch" -name "ozo-virt-install-*${dist}.noarch.rpm" | sort -V | tail -1)"
     # rpmlint: no errors except the deliberate root-only modes (script 0700,
@@ -142,9 +146,11 @@ main() {
     fi
     [[ "${OZO_VI_INTEGRATION:-0}" == 1 ]] || { echo "Set OZO_VI_INTEGRATION=1 to run the package test." >&2; return 1; }
     command -v podman > /dev/null || fail "podman is required"
+    [[ -n "${OZO_RPMBUILD_PY:-}" && -f "${OZO_RPMBUILD_PY}" ]] \
+        || fail "set OZO_RPMBUILD_PY to the path of ozo-rpmbuild.py in a clone of OZO-RPMBuild (got '${OZO_RPMBUILD_PY:-}')"
     local here old="${1:-}" image rc=0
     here="$(cd "$(dirname "$0")/../.." && pwd)"
-    local -a mounts=(-v "${here}:/src/new:ro,Z")
+    local -a mounts=(-v "${here}:/src/new:ro,Z" -v "$(cd "$(dirname "${OZO_RPMBUILD_PY}")" && pwd)/$(basename "${OZO_RPMBUILD_PY}"):/src/ozo-rpmbuild.py:ro,Z")
     if [[ -n "${old}" ]]
     then
         mounts+=(-v "$(cd "${old}" && pwd):/src/old:ro,Z")

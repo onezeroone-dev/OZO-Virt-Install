@@ -29,7 +29,7 @@ Approved plans are kept in [plans/](plans/), named
 - [../CHANGELOG.md](../CHANGELOG.md): version history (1.0.0, 1.0.1).
 - [../ozo-virt-install.sh](../ozo-virt-install.sh): the script.
 - [../ozo-virt-install-guest-example.conf](../ozo-virt-install-guest-example.conf): example guest configuration.
-- [../ozo-virt-install.spec](../ozo-virt-install.spec) and [../ozo-rpmbuild.sh](../ozo-rpmbuild.sh): RPM packaging and build.
+- [../ozo-virt-install.spec](../ozo-virt-install.spec) and [../ozo-rpmbuild.json](../ozo-rpmbuild.json): RPM packaging, and the tarball files and rpmlint filters for the central `ozo-rpmbuild.py` in OZO-RPMBuild, which builds and signs (since 2026-12-21; this repo's `ozo-rpmbuild.sh` is gone).
 
 Related repos: `OZO-Kickstart-Library` (kickstarts the guests install from),
 `OZO-OneZeroOne-Release` (repository users install from), `OZO-RPMBuild` (build tree).

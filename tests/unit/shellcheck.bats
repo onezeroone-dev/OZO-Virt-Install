@@ -8,11 +8,6 @@ load test_helper
     assert_success
 }
 
-@test "shellcheck: ozo-rpmbuild.sh" {
-    run shellcheck "${REPO_ROOT}/ozo-rpmbuild.sh"
-    assert_success
-}
-
 @test "shellcheck: the test helpers and integration scripts" {
     run shellcheck -s bash "${REPO_ROOT}/tests/unit/test_helper.bash" "${REPO_ROOT}/tests/integration/package-test.sh"
     assert_success
