@@ -1,6 +1,8 @@
 # ozo-virt-install: onboarding plan (variant 1)
 
-Author: Linny (Senior Server Engineer), 2026-12-04. Status: selected.
+Status: **Done** 2026-12-06. M1 to M4 finished; later work is in STATUS.md.
+
+Author: Linny (Senior Server Engineer), 2026-12-04.
 
 ## Context
 

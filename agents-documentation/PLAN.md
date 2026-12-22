@@ -24,4 +24,4 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` pending · `[-]` dropped
 
 | Plan file | Status | Notes |
 |---|---|---|
-| `plans/ozo-virt-install-onboarding-plan-1.md` | Selected | Only variant; written 2026-12-04 by Linny. |
+| `plans/ozo-virt-install-onboarding-plan-1.md` | Done 2026-12-06 | Only variant; written 2026-12-04 by Linny. |
