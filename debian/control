@@ -1,0 +1,21 @@
+Source: ozo-virt-install
+Section: admin
+Priority: optional
+Maintainer: One Zero One Repository Manager <repositories@onezeroone.dev>
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://github.com/onezeroone-dev/OZO-Virt-Install
+
+Package: ozo-virt-install
+Architecture: all
+Depends: ${misc:Depends},
+         libvirt-clients,
+         mount,
+         qemu-utils,
+         systemd,
+         virt-install,
+Recommends: libvirt-daemon-system,
+Description: Assists with virtual server deployment using virt-install
+ This script assists with virtual server deployment using virt-install to
+ define and start a guest (domain) on a Linux KVM host.
