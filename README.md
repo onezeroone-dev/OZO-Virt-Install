@@ -44,8 +44,37 @@ dnf repolist
 dnf -y install ozo-virt-install
 ```
 
-### Debian
-There's no Debian package yet.
+### Debian 13 "trixie" (DEB)
+> **Coming soon.** The One Zero One Debian repository isn't published yet, so these steps don't work today. They show how installing will work once it is.
+
+Run these steps as `root`. First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
+```bash
+apt-get update
+apt-get install curl gpg
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/deb/onezeroone-archive-keyring.gpg
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The fingerprint must be `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`. If it isn't, stop and delete the file. If it matches, install the key and add the repository. `Signed-By` makes APT trust this key for this repository only:
+
+```bash
+install -d -m 0755 /etc/apt/keyrings
+install -m 0644 "$KEY" /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+rm -f "$KEY"
+cat > /etc/apt/sources.list.d/onezeroone.sources <<'END'
+Types: deb
+URIs: https://repositories.onezeroone.dev/deb
+Suites: trixie
+Components: main contrib
+Signed-By: /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+END
+apt-get update
+apt-get install ozo-virt-install
+```
+
+The package installs `virt-install`, `libvirt-clients` and `qemu-utils`, and recommends `libvirt-daemon-system`. It installs and removes cleanly on Debian 13, but building guests with it on a Debian KVM host hasn't been tested yet.
 
 ### Upgrading to 2.0.0
 Version 2.0.0 marks a large reworking rather than a break: existing configuration files keep working. Before you upgrade, read the [change log](CHANGELOG.md), which lists what may need attention: configuration files must be owned by `root` and not writable by group or others, plain-HTTP sources should change to `https://`, and monitoring that searches for the old system log tag needs updating.
@@ -164,6 +193,18 @@ The RPMs are built by `ozo-rpmbuild.py`, which reads this repository's `ozo-rpmb
 
 ```bash
 python3 /path/to/OZO-RPMBuild/ozo-rpmbuild.py --clone-dir . --topdir /var/tmp/rpmbuild-test --no-sign
+```
+
+The Debian package test builds this tree's `.deb` in a throwaway Debian 13 container with `podman`, as an unprivileged user, and fails if `lintian` reports any error or warning. It then installs the package with its dependencies, checks file modes, owners and configuration files (conffiles), and removes, reinstalls and purges it, checking that an operator's changes are kept until the purge. Nothing is installed on the machine that runs `podman`, such as the OZO Linux Lab AlmaLinux VM. If `OZO_DEBBUILD_PY` names `ozo-debbuild.py`, the One Zero One Debian build script in the maintainer's private OZO-DEBBuild repository, the test builds with it (unsigned); otherwise it copies the files listed in `ozo-debbuild.json` and `debian/` and runs `dpkg-buildpackage` itself, and says so:
+
+```bash
+OZO_VI_INTEGRATION=1 OZO_DEBBUILD_PY=/path/to/OZO-DEBBuild/ozo-debbuild.py bash tests/integration/deb-package-test.sh
+```
+
+The Debian package is built from `debian/` and the files listed in `ozo-debbuild.json`; the unit test `tests/unit/ozo-debbuild-json.bats` checks that list, and that `debian/changelog` names the spec's version and the distribution `trixie`. To build an unsigned test package in a scratch tree on a Debian 13 machine, as a user other than `root`:
+
+```bash
+python3 /path/to/OZO-DEBBuild/ozo-debbuild.py --clone-dir . --topdir /var/tmp/debbuild-test --no-sign
 ```
 
 ## Notes

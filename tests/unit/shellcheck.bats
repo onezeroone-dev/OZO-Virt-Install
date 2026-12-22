@@ -9,7 +9,7 @@ load test_helper
 }
 
 @test "shellcheck: the test helpers and integration scripts" {
-    run shellcheck -s bash "${REPO_ROOT}/tests/unit/test_helper.bash" "${REPO_ROOT}/tests/integration/package-test.sh"
+    run shellcheck -s bash "${REPO_ROOT}/tests/unit/test_helper.bash" "${REPO_ROOT}/tests/integration/package-test.sh" "${REPO_ROOT}/tests/integration/deb-package-test.sh"
     assert_success
 }
 
